@@ -1,6 +1,7 @@
-# Issue-ready backlog
+# GitHub backlog
 
-These tasks are ready to create as GitHub issues when the repository is available.
+Track progress in [GitHub Issues](https://github.com/tbizz46/website-to-pdf/issues).
+The sections below correspond to issues #1 through #5.
 
 ## 1. Establish conversion engine and CI
 

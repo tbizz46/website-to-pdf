@@ -40,11 +40,13 @@ GitHub Actions runs these checks on pushes and pull requests.
 - Requests have a 15-second socket timeout, five-redirect limit, and 5 MB page limit.
 - DNS results and every redirect must resolve exclusively to public addresses.
   Connections use the validated IP while preserving TLS hostname checks.
+- Inherited HTTP outbound proxies are supported, including HTTPS CONNECT to the
+  validated IP. TLS still checks the source hostname. `NO_PROXY` is respected.
 - PDF rendering disables JavaScript and blocks all external network requests.
 - This is a local CLI prototype. Public deployment requires the rate limits,
   overall job deadlines, process isolation, and operational work in the backlog.
 
-See [the build plan](docs/PLAN.md) and [issue-ready backlog](docs/BACKLOG.md).
+See [the build plan](docs/PLAN.md) and [GitHub backlog](docs/BACKLOG.md).
 
 ## GitHub workflow
 

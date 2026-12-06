@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "website-to-pdf"
+version = "0.1.0"
+description = "Turn public webpages into clean, readable PDF documents."
+requires-python = ">=3.11"
+dependencies = ["readability-lxml>=0.8.1,<0.9", "bleach>=6.2,<7", "playwright>=1.49,<2"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "ruff>=0.9,<1", "pypdf>=5,<7"]
+
+[project.scripts]
+website-to-pdf = "website_to_pdf.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+
