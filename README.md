@@ -11,6 +11,15 @@ A4/Letter paper, and page numbers. PDF text remains selectable.
 Requires Python 3.11+. Python 3.12 is recommended. On macOS, use a current macOS
 version supported by Playwright's Chromium browser.
 
+For a new checkout, first clone the branch containing the converter and enter it:
+
+```sh
+git clone --branch feat/conversion-engine https://github.com/tbizz46/website-to-pdf.git
+cd website-to-pdf
+```
+
+Run the remaining commands from this project folder, not your home folder.
+
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
@@ -24,6 +33,27 @@ website-to-pdf https://example.com -o letter.pdf --paper Letter
 On Linux, Chromium may need system libraries: use Playwright's documented
 `python -m playwright install --with-deps chromium` in a supported development environment.
 Existing output files are protected from accidental overwrite.
+
+### macOS with Anaconda
+
+If your prompt shows `(base)`, use a dedicated environment with a supported Python
+instead of installing into Anaconda base. From the cloned project folder:
+
+```sh
+conda create -n website-to-pdf python=3.12 pip -y
+conda activate website-to-pdf
+python -m pip install --upgrade pip
+python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m playwright install chromium
+website-to-pdf https://example.com -o example.pdf
+open example.pdf
+```
+
+This replaces the virtual-environment creation and activation steps above. In a new
+terminal, enter the project folder and run `conda activate website-to-pdf` again.
+`No module named playwright` or `command not found: website-to-pdf` means installation
+has not completed in the active environment. `not a git repository` or a missing
+requirements file means you need to enter the cloned project folder first.
 
 The requirements files constrain direct and transitive dependencies to a tested set,
 so pip does not search through many versions. `--only-binary=:all:` uses prebuilt
