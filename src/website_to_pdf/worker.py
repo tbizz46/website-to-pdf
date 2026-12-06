@@ -12,6 +12,7 @@ from playwright.sync_api import Error as BrowserError
 
 from website_to_pdf.document import build_document
 from website_to_pdf.fetch import ConversionError, fetch_html
+from website_to_pdf.guide import capture_guide
 from website_to_pdf.maxroll import capture_planner
 from website_to_pdf.pdf import render_pdf
 
@@ -21,12 +22,15 @@ def main():
     parser.add_argument('url')
     parser.add_argument('output', type=Path)
     parser.add_argument('paper')
-    parser.add_argument('mode', choices=['article', 'maxroll'])
+    parser.add_argument('mode', choices=['article', 'maxroll', 'guide'])
     args = parser.parse_args()
     try:
         warnings = []
         if args.mode == 'maxroll':
             title, document, warnings = asyncio.run(capture_planner(args.url,
+                progress=lambda message: print(message, file=sys.stderr, flush=True)))
+        elif args.mode == 'guide':
+            title, document, warnings = asyncio.run(capture_guide(args.url,
                 progress=lambda message: print(message, file=sys.stderr, flush=True)))
         else:
             source, final_url = fetch_html(args.url)

@@ -2,12 +2,13 @@
 
 Turn public webpages into clean, readable PDF documents.
 
-**Status:** command-line converter, including a Maxroll Diablo IV planner adapter.
+**Status:** command-line converter, including Maxroll Diablo IV planners and build guides.
 The web interface is the next milestone.
 The current command supports text, headings, lists, tables, source links, capture dates,
 A4/Letter paper, and page numbers. PDF text remains selectable.
 
 Maxroll planner exports also include rendered diagrams and available hover details.
+Maxroll build guides preserve rendered images, embedded diagrams, and disclosure answers.
 
 ## Run locally
 
@@ -124,6 +125,27 @@ files are never overwritten; choose a different output name for another export.
 `--mode article` explicitly requests the original text-only path; `--mode maxroll`
 requires a supported planner URL. The default is `--mode auto`.
 
+## Export a Maxroll build guide with images
+
+Build-guide URLs automatically use rendered capture instead of the text-only article
+extractor. The exporter waits for JavaScript and lazy build widgets, embeds equipment
+and skill images, captures Paragon boards at native resolution, and preserves the
+displayed build variant. FAQ and changelog entries are opened and retained even when
+the website mounts their answers only after clicking.
+
+```sh
+website-to-pdf 'https://maxroll.gg/d4/build-guides/auradin-guide' -o "$HOME/Downloads/auradin-guide-with-images.pdf"
+open "$HOME/Downloads/auradin-guide-with-images.pdf"
+```
+
+Images are embedded as PNGs in the final offline PDF. If a resized image proxy fails,
+the exporter tries the original public image declared in the guide. Missing resources
+are reported in the terminal and the PDF. Videos remain clickable links; unavailable
+video thumbnails are omitted. Only the guide's displayed variant is exported.
+
+Use `--mode guide` to require this mode explicitly, or `--mode article` for text-only
+extraction. Guide capture currently supports `https://maxroll.gg/d4/build-guides/...`.
+
 ## Checks
 
 ```sh
@@ -137,9 +159,10 @@ on Linux and macOS with Python 3.11 and 3.12.
 ## Current boundaries
 
 - Public HTML pages on standard HTTP/HTTPS ports only; no login or paywall bypass.
-- JavaScript rendering is supported for Maxroll D4 planners. Other websites still
+- JavaScript rendering is supported for Maxroll D4 planners and build guides. Other websites still
   use the text-only extractor; some dynamic pages may yield partial content.
-- Article images are omitted. Maxroll diagrams are embedded as converter-generated PNGs.
+- General article images are omitted. Maxroll guide images and diagrams are embedded
+  as converter-generated PNGs.
 - Requests have a 15-second socket timeout and five-redirect limit. Articles have a
   5 MB page limit. Maxroll has 16 MB per resource, 100 MB total, and 600 requests per job.
 - DNS results and every redirect must resolve exclusively to public addresses.
@@ -149,6 +172,9 @@ on Linux and macOS with Python 3.11 and 3.12.
 - Maxroll browser GETs are restricted to the selected build and known Maxroll asset
   paths, with every address and redirect validated and DNS-pinned. Browser credentials,
   service workers, WebSockets, unrelated sites, and write requests are blocked.
+- Guide capture also allows the site's public route manifest, anonymous session/stream
+  status endpoints, image CDN, and video thumbnails. Browser cookies and credentials
+  are never forwarded. Normal HTTP errors are preserved for the site's JavaScript to handle.
 - Final PDF rendering disables JavaScript and blocks all external network requests.
 - This is a local CLI prototype. Public deployment requires the rate limits,
   overall job deadlines, process isolation, and operational work in the backlog.

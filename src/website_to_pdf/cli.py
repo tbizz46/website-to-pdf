@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from website_to_pdf.fetch import ConversionError
+from website_to_pdf.guide import guide_path
 from website_to_pdf.maxroll import planner_id
 
 
@@ -26,8 +27,8 @@ def main():
     parser.add_argument("url")
     parser.add_argument("-o", "--output", type=Path, default=Path("document.pdf"))
     parser.add_argument("--paper", choices=["A4", "Letter"], default="A4")
-    parser.add_argument("--mode", choices=["auto", "article", "maxroll"], default="auto",
-                        help="Auto-detect Maxroll Diablo IV planners (default: auto).")
+    parser.add_argument("--mode", choices=["auto", "article", "maxroll", "guide"], default="auto",
+                        help="Auto-detect Maxroll Diablo IV planners and build guides (default: auto).")
     parser.add_argument("--timeout", type=int, default=240,
                         help="Overall conversion limit in seconds, including browser startup (240).")
     args = parser.parse_args()
@@ -38,11 +39,16 @@ def main():
         parser.exit(1, f"Output already exists: {args.output}. Choose another filename.\n")
     try:
         detected = planner_id(args.url)
-        mode = ('maxroll' if detected else 'article') if args.mode == 'auto' else args.mode
+        mode = ('maxroll' if detected else 'guide' if guide_path(args.url) else 'article') \
+            if args.mode == 'auto' else args.mode
         if mode == 'maxroll' and not detected:
             raise ConversionError('Use an https://maxroll.gg/d4/planner/BUILD_ID URL.')
-        print('Loading Maxroll build and capturing interactive details…' if mode == 'maxroll'
-              else 'Loading webpage and creating PDF…', file=sys.stderr, flush=True)
+        if mode == 'guide' and not guide_path(args.url):
+            raise ConversionError('Use an https://maxroll.gg/d4/build-guides/GUIDE URL.')
+        messages = {'maxroll': 'Loading Maxroll build and capturing interactive details…',
+                    'guide': 'Loading rendered Maxroll guide with images…',
+                    'article': 'Loading webpage and creating PDF…'}
+        print(messages[mode], file=sys.stderr, flush=True)
         command = [sys.executable, '-m', 'website_to_pdf.worker', args.url,
                    str(args.output), args.paper, mode]
         process = subprocess.Popen(command, stdout=subprocess.PIPE,

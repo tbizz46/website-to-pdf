@@ -88,15 +88,17 @@ class PlannerNetwork:
                 if self.requests > MAX_REQUESTS or self.total_bytes >= MAX_TOTAL_BYTES:
                     raise ConversionError("The planner exceeded its resource budget.")
                 if request.url not in self.cache:
-                    body, content_type, _ = await asyncio.to_thread(
+                    body, content_type, _, status = await asyncio.to_thread(
                         fetch_resource, request.url, max_bytes=MAX_RESOURCE_BYTES,
-                        allowed_url=self.allowed, deadline=self.deadline)
+                        allowed_url=self.allowed, deadline=self.deadline, include_status=True)
                     self.total_bytes += len(body)
                     if self.total_bytes > MAX_TOTAL_BYTES:
                         raise ConversionError("The planner exceeded its resource budget.")
-                    self.cache[request.url] = (body, content_type)
-                body, content_type = self.cache[request.url]
-                await route.fulfill(status=200, body=body, headers={
+                    self.cache[request.url] = (body, content_type, status)
+                    if status >= 400 and status != 401:
+                        self.errors.append(f'A permitted resource returned HTTP {status}.')
+                body, content_type, status = self.cache[request.url]
+                await route.fulfill(status=status, body=body, headers={
                     "content-type": content_type or "application/octet-stream",
                     "access-control-allow-origin": "*",
                     "cache-control": "no-store",

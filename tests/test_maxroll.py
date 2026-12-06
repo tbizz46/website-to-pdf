@@ -42,7 +42,8 @@ def test_interactive_fixture_produces_searchable_report_and_diagrams(monkeypatch
 
     def fetch(url, **kwargs):
         fetched.append(url)
-        return source, 'text/html; charset=utf-8', url
+        result = (source, 'text/html; charset=utf-8', url)
+        return (*result, 200) if kwargs.get('include_status') else result
 
     monkeypatch.setattr('website_to_pdf.maxroll.fetch_resource', fetch)
     title, document, warnings = asyncio.run(capture_planner(URL))

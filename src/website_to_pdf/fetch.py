@@ -81,7 +81,8 @@ def configured_proxy(scheme: str, hostname: str):
     return proxy.hostname, proxy.port or 80, headers
 
 
-def fetch_resource(url, *, max_bytes=MAX_BYTES, allowed_url=None, deadline=None):
+def fetch_resource(url, *, max_bytes=MAX_BYTES, allowed_url=None, deadline=None,
+                   include_status=False):
     """Fetch bytes using validated IPs, including on every redirect.
 
     A caller may further restrict destinations and supply a monotonic deadline.
@@ -126,7 +127,7 @@ def fetch_resource(url, *, max_bytes=MAX_BYTES, allowed_url=None, deadline=None)
                     raise ConversionError("The website returned an invalid redirect.")
                 url = urljoin(url, destination)
                 continue
-            if response.status != 200:
+            if response.status != 200 and not include_status:
                 raise ConversionError(f"The website returned HTTP {response.status}.")
             content_type = response.getheader("Content-Type", "")
             encoding = response.getheader("Content-Encoding", "identity").lower()
@@ -148,7 +149,8 @@ def fetch_resource(url, *, max_bytes=MAX_BYTES, allowed_url=None, deadline=None)
                 if size > max_bytes:
                     raise ConversionError(f"The resource exceeds its {max_bytes // 1048576} MB limit.")
                 chunks.append(chunk)
-            return b"".join(chunks), content_type, url
+            result = (b"".join(chunks), content_type, url)
+            return (*result, response.status) if include_status else result
         except (OSError, http.client.HTTPException, LookupError, ValueError) as exc:
             if isinstance(exc, ConversionError):
                 raise

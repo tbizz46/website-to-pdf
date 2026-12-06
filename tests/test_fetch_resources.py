@@ -47,3 +47,22 @@ def test_resource_scope_is_checked_before_dns_or_network(monkeypatch):
     monkeypatch.setattr(socket, 'getaddrinfo', unexpected)
     with pytest.raises(ConversionError, match='permitted website'):
         fetch_resource('https://unrelated.example/image.png', allowed_url=lambda url: False)
+
+
+def test_browser_resources_preserve_http_status_instead_of_becoming_network_errors(monkeypatch):
+    from unittest.mock import Mock
+
+    response = Mock()
+    response.status = 401
+    response.getheader.side_effect = lambda key, default=None: {
+        'Content-Type': 'application/json', 'Content-Encoding': 'identity'}.get(key, default)
+    response.read1.side_effect = [b'{"anonymous":true}', b'']
+    connection = Mock(sock=None)
+    connection.getresponse.return_value = response
+    monkeypatch.setattr('website_to_pdf.fetch.public_target', lambda url:
+                        ('https', 'example.com', 443, '93.184.216.34', '/api/me'))
+    monkeypatch.setattr('website_to_pdf.fetch.PinnedHTTPSConnection', lambda *args: connection)
+    with pytest.raises(ConversionError, match='HTTP 401'):
+        fetch_resource('https://example.com/api/me')
+    body, content_type, _, status = fetch_resource('https://example.com/api/me', include_status=True)
+    assert (body, content_type, status) == (b'{"anonymous":true}', 'application/json', 401)
