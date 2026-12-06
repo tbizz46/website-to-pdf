@@ -2,9 +2,12 @@
 
 Turn public webpages into clean, readable PDF documents.
 
-**Status:** conversion-engine prototype. The web interface is the next milestone.
+**Status:** command-line converter, including a Maxroll Diablo IV planner adapter.
+The web interface is the next milestone.
 The current command supports text, headings, lists, tables, source links, capture dates,
 A4/Letter paper, and page numbers. PDF text remains selectable.
+
+Maxroll planner exports also include rendered diagrams and available hover details.
 
 ## Run locally
 
@@ -80,6 +83,47 @@ Keep the virtual environment active. If pip reports no matching distribution, ch
 `--no-deps` to bypass that error. If switching Python versions, create a new virtual
 environment with the new interpreter rather than reusing the old environment.
 
+## Export a Maxroll Diablo IV planner
+
+The converter automatically recognizes public Maxroll D4 planner URLs. Keep the URL
+in quotes, including the `#3` fragment: it selects the third build variant (Endgame
+for this example).
+
+```sh
+website-to-pdf 'https://maxroll.gg/d4/planner/7vu83u0t#3' -o ~/Downloads/maxroll-endgame.pdf
+open ~/Downloads/maxroll-endgame.pdf
+```
+
+On macOS, update an existing installation first:
+
+```sh
+cd ~/website-to-pdf-fixed
+conda activate website-to-pdf
+git pull --ff-only
+python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m playwright install chromium
+```
+
+The export runs the planner in a fresh browser, selects the requested variant, and
+captures equipment, available item affixes, runes/gems, allocated skill tooltips,
+the complete skill-tree overview, Paragon glyph/legendary-node tooltips, full-resolution
+Paragon boards, the mercenary/selected War Plan view, calculated stats, and guide notes.
+Missing hover details are reported in the terminal and in the PDF. If the build,
+requested variant, or equipment details cannot load, conversion stops instead of
+saving the site's navigation as a successful build export.
+
+A PDF is a static report: it does not run the planner, change builds, or play videos.
+Other variants and unselected War Plans are not automatically exported. Use another
+variant's URL fragment to export it separately. The source link remains clickable.
+
+Progress messages identify the capture stage. The overall default time limit is
+240 seconds, including browser startup; change it with `--timeout SECONDS`. Control+C
+cancels cleanly. A final PDF is published only after rendering completes. Existing
+files are never overwritten; choose a different output name for another export.
+
+`--mode article` explicitly requests the original text-only path; `--mode maxroll`
+requires a supported planner URL. The default is `--mode auto`.
+
 ## Checks
 
 ```sh
@@ -93,14 +137,19 @@ on Linux and macOS with Python 3.11 and 3.12.
 ## Current boundaries
 
 - Public HTML pages on standard HTTP/HTTPS ports only; no login or paywall bypass.
-- JavaScript content is not executed. Some dynamic pages may yield partial content.
-- Images are omitted until safe image fetching is implemented.
-- Requests have a 15-second socket timeout, five-redirect limit, and 5 MB page limit.
+- JavaScript rendering is supported for Maxroll D4 planners. Other websites still
+  use the text-only extractor; some dynamic pages may yield partial content.
+- Article images are omitted. Maxroll diagrams are embedded as converter-generated PNGs.
+- Requests have a 15-second socket timeout and five-redirect limit. Articles have a
+  5 MB page limit. Maxroll has 16 MB per resource, 100 MB total, and 600 requests per job.
 - DNS results and every redirect must resolve exclusively to public addresses.
   Connections use the validated IP while preserving TLS hostname checks.
 - Inherited HTTP outbound proxies are supported, including HTTPS CONNECT to the
   validated IP. TLS still checks the source hostname. `NO_PROXY` is respected.
-- PDF rendering disables JavaScript and blocks all external network requests.
+- Maxroll browser GETs are restricted to the selected build and known Maxroll asset
+  paths, with every address and redirect validated and DNS-pinned. Browser credentials,
+  service workers, WebSockets, unrelated sites, and write requests are blocked.
+- Final PDF rendering disables JavaScript and blocks all external network requests.
 - This is a local CLI prototype. Public deployment requires the rate limits,
   overall job deadlines, process isolation, and operational work in the backlog.
 

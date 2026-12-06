@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font:16px Arial} .equipment_Gear__fixture{width:900px;padding:20px;background:#eee}
+.equipment_Slot__item__fixture{width:240px;height:90px;background:#ddd;margin:10px}
+.skills_SkillTree__fixture,.d4t-PlannerTreeScroll{width:900px;height:250px;overflow:hidden}
+.d4t-TreeGraph{position:relative;transform-origin:0 0}
+.d4t-node{position:absolute;width:30px;height:30px;background:#ac7}
+.d4t-ParagonBoard{width:1344px;height:1344px;position:relative;background:#ddd}
+.mercenary_MercenarySection__fixture{width:900px;height:180px;background:#eee}
+.d4t-GameTooltip{position:fixed;left:900px;top:20px;padding:10px;background:white;border:1px solid}
+</style></head><body><h1>Fixture Warlock Build</h1>
+<header class="_VariantBar_fixture"><button role="tab" aria-selected="false"><span class="tabLabel">Starter</span></button>
+<button role="tab" aria-selected="false"><span class="tabLabel">Midgame</span></button>
+<button role="tab" aria-selected="false"><span class="tabLabel">Endgame</span></button></header>
+<div class="_PlannerColumns__main_fixture">
+<section><h2>Introduction</h2><p>A fixture with content created by JavaScript.</p></section>
+<div class="equipment_Gear__fixture"><button role="tab" onclick="priority.hidden=true">Equipment</button>
+<button role="tab" onclick="priority.hidden=false">Stat Priority</button>
+<p id="priority" hidden>Prioritize Critical Strike Chance.</p>
+<div class="equipment_Slot__item__fixture tip" data-detail="Crown of Testing|2,004 Armor|+2,175 Maximum Life">
+<div class="equipment_Slot__title__fixture">Crown of Testing</div></div></div>
+<div class="skills_SkillsPanel__fixture"><div class="skills_SkillTree__fixture"><div class="d4t-PlannerTreeScroll">
+<div class="d4t-TreeGraph"><div class="d4t-node d4t-active tip" data-node-id="1" style="left:100px;top:100px"
+data-detail="Apocalypse|Rank 15|Deals explosive fire damage.">15</div></div></div></div></div>
+<div class="paragon_ParagonPanel__fixture"><div class="d4t-ParagonBoard"><div class="d4t-labels">Start / Superiority</div>
+<div class="d4t-node d4t-socket d4t-active tip" style="left:50px;top:50px" data-detail="Superiority|Glyph level 100">G</div>
+<div class="d4t-node d4t-r4 d4t-active tip" style="left:100px;top:50px" data-detail="Legendary Node|Damage multiplier">L</div>
+</div></div>
+<section class="mercenary_MercenarySection__fixture">Mercenary: Raheir</section>
+<section><h2>Skill Rotation</h2><p>Cast Apocalypse after building stacks.</p>
+<a href="javascript:alert('unsafe')">Bad link</a></section></div>
+<div role="region" aria-label="Stats"><h3>Calculated stats</h3><p>Maximum Life: 46,922</p></div>
+<script>
+const tabs=[...document.querySelectorAll('header [role=tab]')];
+const selected=Number(location.hash.slice(1)||1)-1;
+tabs.forEach((tab,i)=>tab.setAttribute('aria-selected',String(i===selected)));
+document.addEventListener('mouseover',event=>{
+ const item=event.target.closest('.tip');
+ if(!item)return;
+ document.querySelectorAll('.d4t-GameTooltip').forEach(x=>x.remove());
+ const tip=document.createElement('div');tip.className='d4t-GameTooltip';
+ const lines=item.dataset.detail.split('|');
+ tip.innerHTML='<div class="d4t-title">'+lines[0]+'</div><p>'+lines.slice(1).join('</p><p>')+'</p>';
+ document.body.appendChild(tip);
+});
+document.addEventListener('mouseout',event=>{
+ if(event.target.closest('.tip'))document.querySelectorAll('.d4t-GameTooltip').forEach(x=>x.remove());
+});
+fetch('http://127.0.0.1/private').catch(()=>{});
+</script></body></html>

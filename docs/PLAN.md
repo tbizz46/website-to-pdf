@@ -17,6 +17,8 @@ must pass the same public-address validation as the source page.
 
 1. **Foundation and conversion engine:** installable Python project, bounded URL fetching,
    sanitized extraction, CLI PDF export, tests, documentation, and GitHub checks.
+   Maxroll D4 planner support is tracked in issue #7 and uses a separate, restricted
+   JavaScript capture adapter before rendering an offline report.
 2. **Web workflow:** Flask URL form, extraction preview, A4/Letter selection, loading,
    failure, and download states; responsive and keyboard-accessible interface.
 3. **Content quality:** safely fetched images, better tables, typography and page breaks,

@@ -4,7 +4,9 @@ import http.client
 import ipaddress
 import socket
 import ssl
+import time
 from base64 import b64encode
+from email.message import Message
 from urllib.parse import unquote, urljoin, urlsplit, urlunsplit
 from urllib.request import getproxies, proxy_bypass
 
@@ -79,8 +81,17 @@ def configured_proxy(scheme: str, hostname: str):
     return proxy.hostname, proxy.port or 80, headers
 
 
-def fetch_html(url: str) -> tuple[str, str]:
+def fetch_resource(url, *, max_bytes=MAX_BYTES, allowed_url=None, deadline=None):
+    """Fetch bytes using validated IPs, including on every redirect.
+
+    A caller may further restrict destinations and supply a monotonic deadline.
+    The CLI also runs conversions in a process with an overall deadline.
+    """
     for _ in range(6):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise ConversionError("The conversion exceeded its time limit.")
+        if allowed_url is not None and not allowed_url(url):
+            raise ConversionError("The resource destination is outside the permitted website.")
         scheme, hostname, port, address, path = public_target(url)
         proxy = configured_proxy(scheme, hostname)
         connection = (
@@ -89,6 +100,8 @@ def fetch_html(url: str) -> tuple[str, str]:
             else http.client.HTTPConnection(
                 proxy[0] if proxy else address, proxy[1] if proxy else port, timeout=TIMEOUT)
         )
+        if deadline is not None:
+            connection.timeout = max(0.1, min(TIMEOUT, deadline - time.monotonic()))
         host_header = f"[{hostname}]" if ":" in hostname else hostname
         default_port = 443 if scheme == "https" else 80
         if port != default_port:
@@ -97,7 +110,7 @@ def fetch_html(url: str) -> tuple[str, str]:
             headers = {
                 "Host": host_header,
                 "User-Agent": "WebsiteToPDF/0.1",
-                "Accept": "text/html,application/xhtml+xml",
+                "Accept": "*/*",
                 "Accept-Encoding": "identity",
             }
             request_target = path
@@ -115,17 +128,27 @@ def fetch_html(url: str) -> tuple[str, str]:
                 continue
             if response.status != 200:
                 raise ConversionError(f"The website returned HTTP {response.status}.")
-            content_type = response.getheader("Content-Type", "").split(";")[0].lower().strip()
-            if content_type not in {"text/html", "application/xhtml+xml"}:
-                raise ConversionError("This URL does not point to an HTML webpage.")
+            content_type = response.getheader("Content-Type", "")
             encoding = response.getheader("Content-Encoding", "identity").lower()
             if encoding != "identity":
                 raise ConversionError("The website returned an unsupported compressed response.")
-            data = response.read(MAX_BYTES + 1)
-            if len(data) > MAX_BYTES:
-                raise ConversionError("The webpage exceeds the 5 MB size limit.")
-            charset = response.headers.get_content_charset() or "utf-8"
-            return data.decode(charset, errors="replace"), url
+            chunks = []
+            size = 0
+            while True:
+                if deadline is not None:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise ConversionError("The conversion exceeded its time limit.")
+                    if connection.sock is not None:
+                        connection.sock.settimeout(min(TIMEOUT, remaining))
+                chunk = response.read1(min(65536, max_bytes + 1 - size))
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > max_bytes:
+                    raise ConversionError(f"The resource exceeds its {max_bytes // 1048576} MB limit.")
+                chunks.append(chunk)
+            return b"".join(chunks), content_type, url
         except (OSError, http.client.HTTPException, LookupError, ValueError) as exc:
             if isinstance(exc, ConversionError):
                 raise
@@ -133,4 +156,16 @@ def fetch_html(url: str) -> tuple[str, str]:
         finally:
             connection.close()
     raise ConversionError("The website redirected too many times.")
+
+
+def fetch_html(url: str) -> tuple[str, str]:
+    data, content_type, final_url = fetch_resource(url)
+    metadata = Message()
+    metadata["Content-Type"] = content_type
+    if metadata.get_content_type() not in {"text/html", "application/xhtml+xml"}:
+        raise ConversionError("This URL does not point to an HTML webpage.")
+    try:
+        return data.decode(metadata.get_content_charset() or "utf-8", errors="replace"), final_url
+    except LookupError as exc:
+        raise ConversionError("The website returned an unsupported text encoding.") from exc
 
