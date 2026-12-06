@@ -8,12 +8,14 @@ A4/Letter paper, and page numbers. PDF text remains selectable.
 
 ## Run locally
 
-Requires Python 3.11+.
+Requires Python 3.11+. Python 3.12 is recommended. On macOS, use a current macOS
+version supported by Playwright's Chromium browser.
 
 ```sh
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[dev]'
+python -m pip install --upgrade pip
+python -m pip install --only-binary=:all: -r requirements-dev.txt
 python -m playwright install chromium
 website-to-pdf https://example.com -o example.pdf
 website-to-pdf https://example.com -o letter.pdf --paper Letter
@@ -23,6 +25,31 @@ On Linux, Chromium may need system libraries: use Playwright's documented
 `python -m playwright install --with-deps chromium` in a supported development environment.
 Existing output files are protected from accidental overwrite.
 
+The requirements files constrain direct and transitive dependencies to a tested set,
+so pip does not search through many versions. `--only-binary=:all:` uses prebuilt
+packages and reports an incompatible Python/platform promptly instead of attempting
+native compilation. For runtime use without the test tools, install with
+`python -m pip install --only-binary=:all: -r requirements.txt`.
+
+### Recover an installation that keeps cycling through versions
+
+Stop the old command with Control+C. In the project folder, update the converter branch
+and install its pinned requirements:
+
+```sh
+git switch feat/conversion-engine
+git pull --ff-only
+python -m pip install --upgrade pip
+python -m pip install --only-binary=:all: -r requirements-dev.txt
+python -m pip check
+python -m playwright install chromium
+```
+
+Keep the virtual environment active. If pip reports no matching distribution, check
+`python --version` and your operating system version. Do not remove pins or use
+`--no-deps` to bypass that error. If switching Python versions, create a new virtual
+environment with the new interpreter rather than reusing the old environment.
+
 ## Checks
 
 ```sh
@@ -30,7 +57,8 @@ ruff check .
 pytest -q
 ```
 
-GitHub Actions runs these checks on pushes and pull requests.
+GitHub Actions verifies pinned installation, dependency consistency, lint, and tests
+on Linux and macOS with Python 3.11 and 3.12.
 
 ## Current boundaries
 
