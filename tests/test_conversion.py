@@ -78,10 +78,11 @@ def test_https_proxy_pins_tunnel_and_checks_original_hostname(monkeypatch):
             calls["tls_hostname"] = server_hostname
             return raw
 
-    monkeypatch.setattr("website_to_pdf.fetch.http.client.HTTPConnection", Tunnel)
-    monkeypatch.setattr("website_to_pdf.fetch.ssl.create_default_context", lambda: Context())
     connection = PinnedHTTPSConnection("example.com", 443, "93.184.216.34",
                                        ("proxy.example", 8080, {}))
+    assert connection._context.check_hostname
+    connection._context = Context()
+    monkeypatch.setattr("website_to_pdf.fetch.http.client.HTTPConnection", Tunnel)
     connection.connect()
     assert calls == {"proxy": ("proxy.example", 8080),
                      "target": ("93.184.216.34", 443), "tls_hostname": "example.com"}
