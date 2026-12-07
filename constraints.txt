@@ -1,0 +1,19 @@
+# Tested runtime and development dependency set. Upgrade and verify together.
+# Use through requirements.txt or requirements-dev.txt.
+bleach==6.4.0
+chardet==7.7.0
+colorama==0.4.6; sys_platform == "win32"
+cssselect==1.6.0
+greenlet==3.5.6
+iniconfig==2.3.1
+lxml==6.2.1
+lxml_html_clean==0.4.7
+packaging==26.4
+playwright==1.65.3
+pluggy==1.7.0
+pygments==2.21.0
+pypdf==6.21.4
+pytest==9.2.0
+readability-lxml==0.8.4.1
+ruff==0.17.6
+webencodings==0.6.1
