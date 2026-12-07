@@ -119,8 +119,11 @@ class PdfWindow:
         self.root = root
         self.root.title('Website to PDF')
         self.root.geometry('720x520')
-        self.root.minsize(640, 500)
+        self.root.minsize(700, 500)
         self.root.protocol('WM_DELETE_WINDOW', self.close)
+        if sys.platform == 'darwin':
+            self.root.tk.createcommand('tk::mac::Quit', self.close)
+        self.root.bind('<Escape>', lambda event: self.cancel())
         self.events = queue.Queue()
         self.job = None
         self.saved_path = None
