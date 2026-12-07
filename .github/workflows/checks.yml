@@ -15,6 +15,12 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ['3.11', '3.12']
+        exclude:
+          - os: macos-latest
+            python: '3.12'
+        include:
+          - os: macos-15-intel
+            python: '3.12'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
