@@ -20,5 +20,25 @@ jobs:
       - run: python -m pip check
       - run: python -m playwright install --with-deps chromium
       - run: ruff check .
-      - run: pytest -q
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a pytest -q
+        env:
+          REQUIRE_DESKTOP_TESTS: '1'
+      - if: runner.os == 'macOS'
+        run: pytest -q
+        env:
+          REQUIRE_DESKTOP_TESTS: '1'
+          GUI_SCREENSHOT: artifacts/desktop.png
+      - if: runner.os == 'macOS' && matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-preview
+          path: artifacts/desktop.png
+      - if: runner.os == 'macOS' && matrix.python == '3.12'
+        run: python scripts/build_macos_app.py
+      - if: runner.os == 'macOS' && matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Website-to-PDF-Mac
+          path: dist/Website-to-PDF-Mac.zip
 

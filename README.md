@@ -2,13 +2,36 @@
 
 Turn public webpages into clean, readable PDF documents.
 
-**Status:** command-line converter, including Maxroll Diablo IV planners and build guides.
-The web interface is the next milestone.
+**Status:** desktop interface and command-line converter, including Maxroll Diablo IV
+planners and build guides. A hosted web interface remains future work.
 The current command supports text, headings, lists, tables, source links, capture dates,
 A4/Letter paper, and page numbers. PDF text remains selectable.
 
 Maxroll planner exports also include rendered diagrams and available hover details.
 Maxroll build guides preserve rendered images, embedded diagrams, and disclosure answers.
+
+## Desktop app on your Mac
+
+Download **Website-to-PDF-Mac.zip** from the Codex chat or the macOS workflow artifact,
+unzip it, and double-click **Website to PDF.app**. You can move it to Applications.
+
+1. Paste a website URL. Plain links and copied Markdown links are accepted.
+2. Choose Letter or A4 and click **Save PDF…**.
+3. Choose a filename and folder in the Mac Save dialog.
+4. Watch the progress, then click **Open PDF** or **Show in Finder**.
+
+**Cancel** stops an active conversion. **Export notes** reports unavailable site assets.
+Existing PDFs are preserved; the app suggests a new filename when needed.
+
+This launcher includes the current application code and directly uses the
+`website-to-pdf` Conda environment and Chromium you already installed. It does not
+require Terminal, activating Conda, or updating Git for everyday use. It is a development
+launcher, not a self-contained/notarized installer for a fresh Mac. See the included
+Read Me if macOS requests approval on first open or the environment cannot be found.
+
+For development, run `python -m website_to_pdf.gui` from an installed environment.
+`python scripts/build_macos_app.py` creates the downloadable ZIP in `dist/`. The
+installed `website-to-pdf-app` entry point opens the same desktop interface.
 
 ## Run locally
 

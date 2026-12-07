@@ -70,3 +70,7 @@ def main():
         print(f'Note: {warning}', file=sys.stderr)
     print(f"Saved {result['title']}: {args.output}")
 
+
+if __name__ == '__main__':
+    main()
+
